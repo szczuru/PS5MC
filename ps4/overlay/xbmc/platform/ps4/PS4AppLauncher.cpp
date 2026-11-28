@@ -10,6 +10,10 @@
 #include <orbis/SystemService.h>
 #include <orbis/UserService.h>
 
+// Some SDK archives declare this export as void(); use its documented ABI.
+extern "C" int32_t PS4SystemServiceLaunchApp(const char*, const char*[], LncAppParam*)
+    asm("sceSystemServiceLaunchApp");
+
 namespace KODI::PLATFORM::PS4
 {
 int LaunchApp(const std::string& titleId)
@@ -45,7 +49,7 @@ int LaunchApp(const std::string& titleId)
   options.LaunchAppCheck_flag = LaunchApp_None;
   const char* arguments[] = {nullptr};
   // Use the public launcher in the SystemService module already linked by Kodi.
-  const int32_t result = sceSystemServiceLaunchApp(titleId.c_str(), arguments, &options);
+  const int32_t result = PS4SystemServiceLaunchApp(titleId.c_str(), arguments, &options);
   if (result < 0)
     return fail(StringUtils::Format("Cannot launch {} (0x{:08x})", titleId,
                                    static_cast<uint32_t>(result)));
