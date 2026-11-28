@@ -238,7 +238,7 @@ jobs:
           # between Actions runs so fixes rebuild only affected files.
           ccache --max-size=5G
           bash ps4/scripts/build-kodi.sh "$GITHUB_WORKSPACE/dist/kodi"
-      - name: Build exact Kodi import smoke-test PKG
+      - name: Build Kodi import smoke-test PKG
         run: bash ps4/scripts/build-import-probe.sh ps4/build/kodi/kodi.elf "$GITHUB_WORKSPACE/dist/import-probe"
       - name: Statystyki ccache
         if: always()
@@ -279,5 +279,7 @@ jobs:
           path: |
             ps4/build/kodi/kodi.elf
             dist/kodi/kodi.oelf
+            dist/import-probe/ps4-kodi-import-probe.elf
+            dist/import-probe/ps4-kodi-import-probe.oelf
           if-no-files-found: warn
           retention-days: 14

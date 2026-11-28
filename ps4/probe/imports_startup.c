@@ -37,10 +37,10 @@ __attribute__((constructor(1))) static void EarlyMarker(void)
 
 int main(void)
 {
-  /* Touch every pointer so the linker retains all Kodi imports in this ELF. */
+  /* The generated used array retains references, including static resolutions. */
   volatile void* first_import = g_kodi_import_count ? g_kodi_imports[0] : 0;
   (void)first_import;
-  Log("IMPORT_PROBE_MAIN_REACHED count=%lu", g_kodi_import_count);
+  Log("IMPORT_PROBE_MAIN_REACHED requested=%lu", g_kodi_import_count);
   for (;;)
     (void)sleep(60);
 }

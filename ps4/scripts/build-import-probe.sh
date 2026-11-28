@@ -18,9 +18,8 @@ if [ -z "$nm_tool" ] || [ -z "$readelf_tool" ] || [ -z "$linker" ]; then
   exit 1
 fi
 
-# Recreate Kodi's strong undefined dynamic references in a tiny executable.
-# The PS4 loader must resolve the same imported symbols before this probe can
-# reach its constructor or main, while Kodi's own global constructors are absent.
+# Reference Kodi's strong undefined symbols in a tiny executable. Static libc
+# can resolve some of them locally; the ELF audit reports the remaining imports.
 python3 - "$nm_tool" "$kodi_elf" "$root/ps4/probe/imports_startup.c" \
   "$out/kodi-imports.generated.c" "$out/kodi-import-count.h" <<'PY'
 import json
