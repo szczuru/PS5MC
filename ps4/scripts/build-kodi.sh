@@ -303,6 +303,17 @@ rm -rf "$stage"
 DESTDIR="$stage" cmake --install "$build"
 mkdir -p "$stage/app0/lib/python3.14"
 cp -a "$prefix/lib/python3.14"/. "$stage/app0/lib/python3.14/"
+cp -a "$root/ps4/addons/script.ps4.launcher" "$stage/app0/share/kodi/addons/"
+python3 - "$stage/app0/share/kodi/system/addon-manifest.xml" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+path = sys.argv[1]
+tree = ET.parse(path)
+if not any(addon.text == "script.ps4.launcher" for addon in tree.getroot()):
+    ET.SubElement(tree.getroot(), "addon", optional="true").text = "script.ps4.launcher"
+tree.write(path, encoding="utf-8", xml_declaration=True)
+PY
 mkdir -p "$out"
 "$here/make-pkg.sh" "$build/kodi.elf" "$out" \
   "Kodi PS4" PSMC00001 IV0000-PSMC00001_00-KODIPROBE0000000 01.00 "$stage/app0"

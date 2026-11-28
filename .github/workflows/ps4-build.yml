@@ -177,6 +177,8 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - name: Test PS4 application launcher
+        run: python3 -B -m unittest discover -s ps4/tests -p test_app_launcher.py -v
       - name: Narzędzia
         run: |
           packages=(clang lld-18 llvm libclang-rt-18-dev libc++-18-dev cmake ninja-build ccache curl git python3 libssl-dev pkg-config nasm autoconf automake libtool libtool-bin meson gperf liblzo2-dev libpng-dev libgif-dev libjpeg-dev)

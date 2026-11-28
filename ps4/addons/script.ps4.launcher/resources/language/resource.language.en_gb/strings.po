@@ -1,0 +1,8 @@
+msgid ""
+msgstr ""
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "#32000"
+msgid "No installed applications found. Check that Kodi can access PS4 storage."
+msgstr ""

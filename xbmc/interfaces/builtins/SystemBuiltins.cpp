@@ -12,6 +12,15 @@
 #include "messaging/ApplicationMessenger.h"
 #include "utils/StringUtils.h"
 
+#if defined(TARGET_PS4)
+#include "platform/ps4/PS4AppLauncher.h"
+
+static int LaunchPS4App(const std::vector<std::string>& params)
+{
+  return params.size() == 1 ? KODI::PLATFORM::PS4::LaunchApp(params[0]) : -1;
+}
+#endif
+
 /*! \brief Execute a system executable.
  *  \param params The parameters.
  *  \details params[0] = The path to the executable.
@@ -254,6 +263,9 @@ static int Suspend(const std::vector<std::string>& params)
 CBuiltins::CommandMap CSystemBuiltins::GetOperations() const
 {
   return {{"activatescreensaver", {"Activate Screensaver", 0, ActivateScreensaver}},
+#if defined(TARGET_PS4)
+          {"launchps4app", {"Launch an installed PS4 application by title ID", 1, LaunchPS4App}},
+#endif
           {"resetscreensaver", {"Reset Screensaver", 0, ResetScreensaver}},
           {"hibernate", {"Hibernates the system", 0, Hibernate}},
           {"inhibitidleshutdown", {"Inhibit idle shutdown", 0, InhibitIdle}},

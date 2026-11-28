@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="script.ps4.launcher" version="1.0.0" name="PS4 App Launcher" provider-name="Kodi PS4">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Launch games and apps installed on your PS4</summary>
+    <summary lang="pl_PL">Uruchamiaj gry i aplikacje zainstalowane na PS4</summary>
+    <description lang="en_GB">Browse applications on internal and extended storage and launch them from Kodi.</description>
+    <description lang="pl_PL">Przeglądaj aplikacje z pamięci wewnętrznej i rozszerzonej i uruchamiaj je z Kodi.</description>
+    <platform>all</platform>
+    <license>GPL-2.0-or-later</license>
+  </extension>
+</addon>
