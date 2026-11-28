@@ -265,7 +265,19 @@ jobs:
           path: dist/import-probe/import-probe-startup-audit.txt
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ps4-kodi-startup-audit
-          path: dist/kodi/kodi-startup-elf-audit.txt
+          path: |
+            dist/kodi/kodi-startup-elf-audit.txt
+            dist/kodi/kodi-elf-layout.txt
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ps4-kodi-elf
+          path: |
+            ps4/build/kodi/kodi.elf
+            dist/kodi/kodi.oelf
+          if-no-files-found: warn
+          retention-days: 14

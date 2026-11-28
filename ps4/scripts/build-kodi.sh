@@ -287,6 +287,14 @@ if ! "$readelf_tool" -W -d "$build/kodi.elf" | grep -E '\(INIT_ARRAY\)' >/dev/nu
 fi
 echo "Verified main, early boot logger, emulated TLS runtime, and constructor array"
 
+# Keep the raw layout so loader failures can be investigated without rebuilding.
+mkdir -p "$out"
+"$readelf_tool" -W -h -l -S -d -r -s "$build/kodi.elf" > "$out/kodi-elf-layout.txt"
+if "$readelf_tool" -W -l "$build/kodi.elf" | grep -E '^[[:space:]]*INTERP[[:space:]]' >/dev/null; then
+  echo "ERROR: unexpected PT_INTERP before create-fself; check --no-dynamic-linker" >&2
+  exit 1
+fi
+
 python3 "$here/audit-startup-elf.py" "$build/kodi.elf" \
   "$out/kodi-startup-elf-audit.txt" "$nm_tool" "$readelf_tool" || \
   echo "WARNING: could not create the optional Kodi startup ELF audit"
