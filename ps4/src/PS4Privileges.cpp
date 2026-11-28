@@ -5,13 +5,14 @@
 
 #include <cstdio>
 #include <cstring>
+#include <sys/stat.h>
+#include <unistd.h>
 
 namespace PS4Privileges
 {
 
 static jbc_jail_state s_state;
 static bool           s_escalated = false;
-static bool           s_discMounted = false;
 
 const char* ResultStr(Result r)
 {
@@ -22,6 +23,7 @@ const char* ResultStr(Result r)
     case Result::JailbreakFailed:return "JailbreakFailed";
     case Result::MountFailed:    return "MountFailed";
     case Result::NotEscalated:   return "NotEscalated";
+    case Result::DiscUnavailable:return "DiscUnavailable";
   }
   return "Unknown";
 }
@@ -44,32 +46,18 @@ Result Escalate()
   return Result::OK;
 }
 
-Result MountDisc()
+Result CheckDiscAccess()
 {
   if (!s_escalated)
     return Result::NotEscalated;
-  if (s_discMounted)
-    return Result::AlreadyDone;
 
-  // Montuje /dev/cd0 (napęd Blu-ray / DVD) w sandboxie pod nazwą "disc0".
-  // Dostępne jako /mnt/sandbox/disc0/ wewnątrz procesu.
-  int r = jbc_mount_in_sandbox("/dev/cd0", "disc0");
-  if (r != 0)
-  {
-    std::fprintf(stderr, "[PS4Priv] MountDisc failed: %d\n", r);
-    return Result::MountFailed;
-  }
-  s_discMounted = true;
-  std::fprintf(stdout, "[PS4Priv] /dev/cd0 mounted -> /mnt/sandbox/disc0\n");
+  // nullfs exposes directories; it cannot decode a filesystem on /dev/cd0.
+  // Use the system's mounted disc without changing its mount lifetime.
+  struct stat info{};
+  if (stat("/mnt/disc", &info) != 0 || !S_ISDIR(info.st_mode) ||
+      access("/mnt/disc", R_OK | X_OK) != 0)
+    return Result::DiscUnavailable;
   return Result::OK;
-}
-
-void UnmountDisc()
-{
-  if (!s_discMounted)
-    return;
-  jbc_unmount_in_sandbox("disc0");
-  s_discMounted = false;
 }
 
 Result MountSystem(const char* systemPath, const char* sandboxName)

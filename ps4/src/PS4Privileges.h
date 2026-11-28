@@ -4,7 +4,7 @@
 // Użycie:
 //   PS4Privileges::Escalate();   // raz na starcie, przed pierwszym dostępem do /dev/cd0
 //   PS4Privileges::IsRoot();     // sprawdzenie
-//   PS4Privileges::MountDisc();  // montuje /dev/cd0 pod sandbox jako "disc0"
+//   PS4Privileges::CheckDiscAccess(); // sprawdza dostęp do /mnt/disc
 //   PS4Privileges::Drop();       // opcjonalne: powrót do normalnych cred
 //
 // Wszystkie funkcje są thread-safe (wywołuj z jednego wątku na starcie).
@@ -30,7 +30,8 @@ namespace PS4Privileges
     AlreadyDone,      // Escalate() już była wywołana wcześniej
     JailbreakFailed,  // jbc_jailbreak zwrócił błąd (HEN nie jest aktywny?)
     MountFailed,      // jbc_mount_in_sandbox zwrócił błąd
-    NotEscalated,     // MountDisc() bez wcześniejszego Escalate()
+    NotEscalated,     // Operacja wymaga wcześniejszego Escalate()
+    DiscUnavailable,  // Brak dostępnego systemowego montowania /mnt/disc
   };
 
   const char* ResultStr(Result r);
@@ -39,11 +40,8 @@ namespace PS4Privileges
   // Wywołaj RAZ, zanim dotkniesz /dev/cd0, /system, USB itp.
   Result Escalate();
 
-  // Montuje /dev/cd0 (napęd) wewnątrz sandboxa jako "disc0".
-  // Potem dostępne jako /mnt/sandbox/disc0/ z poziomu aplikacji.
-  // Wymaga wcześniejszego Escalate().
-  Result MountDisc();
-  void   UnmountDisc();
+  // Sprawdza /mnt/disc po Escalate(); montowaniem nośnika zarządza system.
+  Result CheckDiscAccess();
 
   // Montuje dowolną ścieżkę systemową wewnątrz sandboxa.
   Result MountSystem(const char* systemPath, const char* sandboxName);

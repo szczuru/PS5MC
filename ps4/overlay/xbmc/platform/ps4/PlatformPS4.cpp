@@ -28,10 +28,9 @@ bool CPlatformPS4::InitStageOne()
   CLog::Log(LOGINFO, "PS4: Escalate privileges -> {}", PS4Privileges::ResultStr(r));
   if (r == PS4Privileges::Result::OK || r == PS4Privileges::Result::AlreadyDone)
   {
-    PS4BootLog("Mounting optical drive");
-    const auto mountResult = PS4Privileges::MountDisc();
-    PS4BootLog("Optical mount: %s", PS4Privileges::ResultStr(mountResult));
-    CLog::Log(LOGINFO, "PS4: Mount optical drive -> {}",
+    const auto mountResult = PS4Privileges::CheckDiscAccess();
+    PS4BootLog("Access to /mnt/disc: %s", PS4Privileges::ResultStr(mountResult));
+    CLog::Log(LOGINFO, "PS4: access to /mnt/disc -> {}",
               PS4Privileges::ResultStr(mountResult));
   }
 
@@ -105,7 +104,6 @@ bool CPlatformPS4::InitStageTwo()
 void CPlatformPS4::DeinitStageOne()
 {
   CLog::Log(LOGINFO, "PS4: DeinitStageOne");
-  PS4Privileges::UnmountDisc();
   PS4Privileges::Drop();
   CPlatformPosix::DeinitStageOne();
 }

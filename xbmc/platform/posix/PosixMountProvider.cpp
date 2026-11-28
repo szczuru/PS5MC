@@ -40,6 +40,7 @@ void CPosixMountProvider::GetDrives(std::vector<CMediaSource>& drives)
 {
   std::vector<std::string> result;
 
+#if !defined(TARGET_PS4)
   CRegExp reMount;
 #if defined(TARGET_DARWIN) || defined(TARGET_FREEBSD)
   reMount.RegComp("on (.+) \\(([^,]+)");
@@ -82,12 +83,11 @@ void CPosixMountProvider::GetDrives(std::vector<CMediaSource>& drives)
     }
     pclose(pipe);
   }
+#endif
 
 #if defined(TARGET_PS4)
-  // The PS4 system mounts inserted optical media at one of these paths. Its
-  // mount table can be hidden from a homebrew process, so probe the known
-  // mount points directly as well as parsing `mount` output.
-  for (const char* mountPath : {"/mnt/disc", "/mnt/disc0", "/mnt/sandbox/disc0"})
+  // PS4 has no shell mount utility; inspect system-mounted media directly.
+  for (const char* mountPath : {"/mnt/disc", "/mnt/usb0", "/mnt/usb1"})
   {
     struct stat mountInfo{};
     if (stat(mountPath, &mountInfo) == 0 && S_ISDIR(mountInfo.st_mode) &&
