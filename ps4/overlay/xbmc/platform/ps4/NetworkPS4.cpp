@@ -6,12 +6,15 @@
  * cannot report it.
  */
 #include "platform/posix/network/NetworkPosix.h"
+#include "platform/ps4/PS4BootLog.h"
 
 #include <arpa/inet.h>
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <netinet/in.h>
 #include <resolv.h>
+#include <orbis/Net.h>
+#include <orbis/Sysmodule.h>
 
 #include <algorithm>
 #include <cstring>
@@ -94,5 +97,10 @@ private:
 
 std::unique_ptr<CNetworkBase> CNetworkBase::GetNetwork()
 {
+  // CNetworkPosix opens a socket in its constructor, so initialize Net first.
+  const uint32_t module = sceSysmoduleLoadModuleInternal(ORBIS_SYSMODULE_INTERNAL_NET);
+  const int32_t initialized = sceNetInit();
+  PS4BootLog("Network initialization: module=0x%08x sceNetInit=0x%08x", module,
+             static_cast<uint32_t>(initialized));
   return std::make_unique<CNetworkPS4>();
 }
