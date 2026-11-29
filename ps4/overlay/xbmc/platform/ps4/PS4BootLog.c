@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -108,4 +109,27 @@ __attribute__((constructor(1))) static void PS4EarlyBootLog(void)
   OpenBootLog();
   PS4BootLog("PS4 C early constructor reached; log: %s",
              g_logpath ? g_logpath : "unavailable");
+}
+
+extern int _init(void);
+extern void (*const __init_array_start[])(void);
+extern void (*const __init_array_end[])(void);
+extern const char __text_start[];
+
+// Override OpenOrbis musl's weak startup hook, preserving _init and every
+// constructor. Offsets match the ELF audit even when the loader uses ASLR.
+void __libc_start_init(void)
+{
+  (void)_init();
+  const unsigned long count = __init_array_end - __init_array_start;
+  PS4BootLog("CTOR_TRACE_V1 count=%lu", count);
+  for (unsigned long index = 0; index < count; ++index)
+  {
+    void (*const constructor)(void) = __init_array_start[index];
+    const unsigned long offset = (uintptr_t)constructor - (uintptr_t)__text_start;
+    PS4BootLog("CTOR_BEGIN index=%lu offset=0x%lx", index, offset);
+    constructor();
+    PS4BootLog("CTOR_DONE index=%lu", index);
+  }
+  PS4BootLog("CTOR_TRACE_COMPLETE");
 }

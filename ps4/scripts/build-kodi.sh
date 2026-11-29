@@ -296,8 +296,7 @@ if "$readelf_tool" -W -l "$build/kodi.elf" | grep -E '^[[:space:]]*INTERP[[:spac
 fi
 
 python3 "$here/audit-startup-elf.py" "$build/kodi.elf" \
-  "$out/kodi-startup-elf-audit.txt" "$nm_tool" "$readelf_tool" || \
-  echo "WARNING: could not create the optional Kodi startup ELF audit"
+  "$out/kodi-startup-elf-audit.txt" "$nm_tool" "$readelf_tool" --require-trace
 
 rm -rf "$stage"
 DESTDIR="$stage" cmake --install "$build"

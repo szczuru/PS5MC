@@ -24,7 +24,8 @@ def parse_hex(value: str) -> int:
 
 
 def create_report() -> None:
-    elf, report_path, nm_tool, readelf_tool = sys.argv[1:]
+    elf, report_path, nm_tool, readelf_tool = sys.argv[1:5]
+    require_trace = sys.argv[5:] == ["--require-trace"]
     elf_path = Path(elf)
     dynamic = run(readelf_tool, "-W", "-d", str(elf_path))
     headers = run(readelf_tool, "-W", "-l", str(elf_path))
@@ -77,6 +78,7 @@ def create_report() -> None:
             relocated_targets[offset] = addend
 
     names_at: dict[int, list[str]] = {}
+    addresses: dict[str, int] = {}
     logger_address = None
     for line in symbols.splitlines():
         fields = line.split(maxsplit=2)
@@ -84,6 +86,7 @@ def create_report() -> None:
             continue
         address = int(fields[0], 16)
         name = fields[2]
+        addresses[name] = address
         names_at.setdefault(address, []).append(name)
         if "PS4EarlyBootLog" in name:
             logger_address = address
@@ -93,6 +96,15 @@ def create_report() -> None:
         for index in range(count)
     ]
     logger_indices = [index for index, target in enumerate(targets) if target == logger_address]
+    trace_address = addresses.get("__libc_start_init")
+    sdk_init_address = addresses.get("libc_start_init")
+    if require_trace:
+        if trace_address is None or trace_address == sdk_init_address:
+            raise ValueError("constructor tracing did not override the SDK startup hook")
+        if logger_indices != [0]:
+            raise ValueError("early boot logger must remain the first constructor")
+        if any(target == 0 for target in targets):
+            raise ValueError("constructor array contains a null target")
     dynamic_imports = [
         line.split()[0]
         for line in imports.splitlines()
@@ -120,6 +132,8 @@ def create_report() -> None:
         f"ELF: {elf_path.name}",
         f"DT_INIT_ARRAY: {init_address:#x}",
         f"DT_INIT_ARRAYSZ: {init_size} bytes ({count} entries)",
+        f"constructor trace hook: {trace_address:#x}" if trace_address is not None else "constructor trace hook: missing",
+        f"SDK constructor hook: {sdk_init_address:#x}" if sdk_init_address is not None else "SDK constructor hook: absent",
         f"PS4EarlyBootLog: {logger_address:#x}" if logger_address is not None else "PS4EarlyBootLog: missing",
         f"PS4EarlyBootLog constructor index: {logger_indices[0]}" if logger_indices else "PS4EarlyBootLog is not in DT_INIT_ARRAY",
         f"native PT_TLS segment: {'yes' if any(line.lstrip().startswith('TLS ') for line in headers.splitlines()) else 'no'}",
@@ -131,9 +145,9 @@ def create_report() -> None:
         *(f"  {symbol}" for symbol in tls_symbols[:80]),
         f"strong undefined dynamic imports: {len(set(dynamic_imports))}",
         f"__tls_get_addr reference: {'yes' if native_tls_reference else 'no'}",
-        "First 64 constructor targets:",
+        "All constructor targets (CTOR_BEGIN index, ELF address):",
     ]
-    for index, target in enumerate(targets[:64]):
+    for index, target in enumerate(targets):
         labels = names_at.get(target, [])
         label = ", ".join(labels[:3]) if labels else "(no exact symbol)"
         lines.append(f"  [{index:04d}] {target:#x} {label}")
@@ -157,6 +171,7 @@ def main() -> None:
             message += detail if isinstance(detail, str) else detail.decode(errors="replace")
         report_path.write_text(message, encoding="utf-8")
         print(message, file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
